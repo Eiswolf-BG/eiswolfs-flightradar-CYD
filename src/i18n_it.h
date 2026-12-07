@@ -664,6 +664,9 @@ static const char* const I18N_IT[] = {
     "Ultimo: ",
 
     "Fonte dati: ",
+
+    "Buon Natale!",
+    "Felice Anno Nuovo!",
 };
 
 static_assert(sizeof(I18N_IT) / sizeof(I18N_IT[0]) == (size_t)StringId::COUNT,

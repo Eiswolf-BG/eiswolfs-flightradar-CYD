@@ -6,7 +6,7 @@ namespace Config {
     // CLAUDE.md-Workflow "Standard-Workflow: Push & Release") - erscheint
     // im Info-Screen (Menue > System > Info) und muss zum jeweiligen
     // Git-Tag passen.
-    constexpr const char* APP_VERSION = "6.9.8";
+    constexpr const char* APP_VERSION = "7.0.0";
 
     // ESP32-Task-Watchdog-Timeout fuer IDLE0/IDLE1 (siehe main.cpp::setup(),
     // esp_task_wdt_init()) - Standardwert des Arduino-Core ist ca. 5s. Auf

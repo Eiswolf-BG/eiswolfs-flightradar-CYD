@@ -1519,6 +1519,10 @@ enum class StringId : uint16_t {
     // uebersetzt.
     CONNECTION_STATUS_SOURCE_PREFIX,
 
+    // Saisonale Gruss-Screens (seasonal_screen.cpp).
+    SEASONAL_GREETING_A,
+    SEASONAL_GREETING_B,
+
     COUNT
 };
 

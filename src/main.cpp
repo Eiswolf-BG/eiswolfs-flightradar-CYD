@@ -49,6 +49,7 @@
 #include "menu_stars.h"
 #include "radar_logo.h"
 #include "dev_file_manager_screen.h"
+#include "seasonal_screen.h"
 #include "ui_font.h"
 #include "changelog.h"
 #include "ota_update.h"
@@ -2335,6 +2336,22 @@ void loop() {
         drawHeader();
         updateStatusLine();
         forceRedraw = true;
+    }
+
+    // Datumsabhaengige Gruss-Screens: billige Pruefung hoechstens 1x pro
+    // Sekunde, nur bei eingeschaltetem Bildschirm.
+    {
+        static uint32_t lastSeasonalCheckMs = 0;
+        if (!screenDimmed && !screensaverShowing && nowMs - lastSeasonalCheckMs >= 1000) {
+            lastSeasonalCheckMs = nowMs;
+            if (SeasonalScreen::checkAndShow(tft)) {
+                lastInteractionMs = millis();
+                RadarScreen::invalidatePanel();
+                drawHeader();
+                updateStatusLine();
+                forceRedraw = true;
+            }
+        }
     }
 
     if (!screensaverShowing) {

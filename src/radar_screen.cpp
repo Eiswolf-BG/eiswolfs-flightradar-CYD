@@ -2111,7 +2111,7 @@ namespace {
     }
 
     // rotationOffsetDeg (Default 0 = bisheriges Verhalten) dreht Kreuzlinien/
-    // Speichen/N-S-E-W-Beschriftung/Ring-Distanzbeschriftung gemeinsam um
+    // Speichen/N-S-E-W-Beschriftung gemeinsam um
     // denselben Winkel wie die Flugzeug-Marker (siehe RadarMath::toScreen())
     // - fuer den "Follow-Me Modus", der das ganze Radarbild auf die aktuelle
     // Fahrtrichtung ausrichtet statt fest auf Norden. Bei 0 Grad IDENTISCH
@@ -2183,24 +2183,26 @@ namespace {
             }
         }
 
-        // Ring-Beschriftungen (Zwischenabstaende) respektieren jetzt die
-        // Einheiten-Einstellung (Menue > Einheiten) - vorher immer in km,
-        // auch wenn Imperial (nm) eingestellt war. Gleiches Umrechnungs-
-        // Muster wie beim Range-Button unten und der Legende oben. Sitzen
-        // bei Rotation weiterhin auf der (jetzt ggf. gedrehten) Nord-
-        // Speiche statt fest an der Bildschirm-Oberkante.
+        // Ring-Beschriftungen: JEDER der drei Entfernungsringe (1/3, 2/3, Aussenrand) zeigt seine Distanz
+        // MIT Einheit direkt neben dem Ring ("17km" / "33km" / "50km" bzw. "nm"). Einheit und Umrechnung
+        // exakt wie beim Range-Button unten und der Legende: Menue > Einheiten (LocationManager::
+        // useMetricUnits()), metrisch km, sonst Units::kmToNm() mit "nm" (nicht mi - sonst stuende am
+        // Aussenring etwas anderes als auf dem Range-Button). Format "%.0f" + Einheit wie dort, keine
+        // neuen Texte. Die Zahlen sitzen FEST senkrecht ueber dem Ringscheitel (Bildschirm-oben, auch im
+        // Follow-Me-Modus nicht mitgedreht), knapp ueber der Ringlinie und rechts neben der Nord-/Kreuz-
+        // Linie (x + 8, so ueberdeckt weder die Linie noch das "N" am Aussenring etwas); dezente Schrift
+        // (TFT_DARKGREY, Standardgroesse wie die Himmelsrichtungen). Gezeichnet wird im statischen
+        // Hintergrund, Flugzeug-Symbole kommen danach und liegen immer darueber.
         bool metric = LocationManager::useMetricUnits();
-        float displayRange = metric ? rangeKm : Units::kmToNm(rangeKm);
-        char ringLabel[8];
-        double northRad = (double)(0 - rotationOffsetDeg) * DEG_TO_RAD;
-        int16_t ringDx1 = (int16_t)((L.radius / 3) * sin(northRad));
-        int16_t ringDy1 = -(int16_t)((L.radius / 3) * cos(northRad));
-        int16_t ringDx2 = (int16_t)((L.radius * 2 / 3) * sin(northRad));
-        int16_t ringDy2 = -(int16_t)((L.radius * 2 / 3) * cos(northRad));
-        snprintf(ringLabel, sizeof(ringLabel), "%.0f", displayRange / 3);
-        gfx.drawString(ringLabel, (int16_t)(L.cx + ringDx1), (int16_t)(L.cy + ringDy1));
-        snprintf(ringLabel, sizeof(ringLabel), "%.0f", displayRange * 2 / 3);
-        gfx.drawString(ringLabel, (int16_t)(L.cx + ringDx2), (int16_t)(L.cy + ringDy2));
+        const float ringKm[3] = { rangeKm / 3.0f, rangeKm * 2.0f / 3.0f, rangeKm };
+        const int16_t ringR[3] = { (int16_t)(L.radius / 3), (int16_t)(L.radius * 2 / 3), L.radius };
+        for (uint8_t i = 0; i < 3; i++) {
+            char ringLabel[10];
+            if (metric) snprintf(ringLabel, sizeof(ringLabel), "%.0fkm", ringKm[i]);
+            else snprintf(ringLabel, sizeof(ringLabel), "%.0fnm", Units::kmToNm(ringKm[i]));
+            const int16_t tw = gfx.textWidth(ringLabel);
+            gfx.drawString(ringLabel, (int16_t)(L.cx + 8 + tw / 2), (int16_t)(L.cy - ringR[i] - 8));   // y wie das "N" am Aussenring
+        }
         gfx.setTextDatum(TL_DATUM);
     }
 
